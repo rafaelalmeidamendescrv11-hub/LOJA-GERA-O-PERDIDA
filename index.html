@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Loja de Camisas</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <script type="importmap">
+  {
+    "imports": {}
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <img class="brand" src="geraçao.jpg" alt="Loja de Camisas">
+      <nav class="nav">
+        <button data-target="home" class="nav-btn">Início</button>
+        <button data-target="products" class="nav-btn">Produtos</button>
+        <button data-target="about" class="nav-btn">Sobre nós</button>
+        <button data-target="contact" class="nav-btn">Contatos</button>
+      </nav>
+      <button id="hamburger" class="hamburger" aria-label="Abrir menu">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="cart-wrap">
+        <button id="cart-btn" aria-label="Abrir carrinho">
+          Carrinho <span id="cart-count">0</span>
+          <svg class="icon-cart" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="currentColor">
+            <path d="M7 4h-2l-1 2v1h2l3.6 7.59-1.35 2.45A1 1 0 0 0 9 18h8v-2H9.42a.25.25 0 0 1-.23-.15L9.1 15h7.45a1 1 0 0 0 .95-.68l1.7-6A1 1 0 0 0 18.2 6H6.21L5.27 4H7z"></path>
+            <circle cx="10.5" cy="20.5" r="1.5"></circle>
+            <circle cx="17.5" cy="20.5" r="1.5"></circle>
+          </svg>
+        </button>
+      </div>
+      <div class="auth-wrap">
+        <button id="login-btn" class="btn login-btn">Entrar</button>
+        <button id="admin-panel-btn" class="btn" style="display:none;margin-left:8px">Painel</button>
+      </div>
+    </div>
+  </header>
+
+  <aside id="cart-panel" class="cart-panel" aria-hidden="true">
+    <div class="cart-header">
+      <h3>Seu carrinho</h3>
+      <button id="cart-close" aria-label="Fechar">✕</button>
+    </div>
+    <div id="cart-items" class="cart-items"></div>
+    <div class="cart-footer">
+      <div class="cart-total">Total: <span id="cart-total">R$ 0,00</span></div>
+      <button id="checkout-btn" class="btn primary">Finalizar compra</button>
+    </div>
+  </aside>
+
+  <!-- Checkout modal -->
+  <div id="checkout-modal" class="modal" aria-hidden="true">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3>Finalizar compra</h3>
+        <button id="checkout-cancel" aria-label="Fechar">✕</button>
+      </div>
+      <form id="checkout-form" class="checkout-form">
+        <label>Nome completo<input name="name" required></label>
+        <label>Email<input name="email" type="email" required></label>
+        <label>Telefone<input name="phone" required></label>
+        <label>Endereço<input name="address" required></label>
+        <label>Cidade<input name="city" required></label>
+
+        <!-- payment methods (hidden initially, revealed on first submit) -->
+        <div id="payment-section" style="display:none;margin-top:8px">
+          <label style="font-weight:700">Escolha a forma de pagamento:</label>
+          <div style="display:flex;gap:8px;margin-top:6px">
+            <label><input type="radio" name="paymentMethod" value="card"> Cartão</label>
+            <label><input type="radio" name="paymentMethod" value="pix"> PIX</label>
+            <label><input type="radio" name="paymentMethod" value="boleto"> Boleto</label>
+          </div>
+
+          <!-- card fields (shown only when 'card' selected) -->
+          <div id="card-fields" style="display:none;margin-top:8px;flex-direction:column;gap:6px">
+            <input name="cardNumber" placeholder="Número do cartão" style="padding:8px;border:1px solid #e6e6e6;border-radius:6px">
+            <div style="display:flex;gap:8px">
+              <input name="cardExpiry" placeholder="MM/AA" style="flex:1;padding:8px;border:1px solid #e6e6e6;border-radius:6px">
+              <input name="cardCVC" placeholder="CVC" style="width:120px;padding:8px;border:1px solid #e6e6e6;border-radius:6px">
+            </div>
+            <input name="cardHolder" placeholder="Nome do titular" style="padding:8px;border:1px solid #e6e6e6;border-radius:6px">
+          </div>
+
+          <div id="pix-instructions" style="display:none;margin-top:8px;color:var(--muted);font-size:14px">
+            Ao escolher PIX, você receberá um código fictício para pagamento no momento da confirmação.
+          </div>
+
+          <div id="boleto-instructions" style="display:none;margin-top:8px;color:var(--muted);font-size:14px">
+            Ao escolher boleto, um arquivo PDF/HTML com o boleto será gerado após a confirmação.
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" id="checkout-back" class="btn">Voltar</button>
+          <button type="submit" class="btn primary">Confirmar pagamento</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Invoice modal (Nota Fiscal) -->
+  <div id="invoice-modal" class="modal" aria-hidden="true">
+    <div class="modal-panel" id="invoice-panel">
+      <div class="modal-header">
+        <h3>Nota Fiscal</h3>
+        <div>
+          <button id="invoice-emit" class="btn primary">Emitir nota fiscal</button>
+          <button id="invoice-print" class="btn">Imprimir</button>
+          <button id="invoice-close" aria-label="Fechar" class="btn">✕</button>
+        </div>
+      </div>
+      <div id="invoice-content" style="font-size:14px;line-height:1.4;">
+        <!-- invoice populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Login modal -->
+  <div id="login-modal" class="modal" aria-hidden="true">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3>Entrar / Informações do usuário</h3>
+        <button id="login-close" aria-label="Fechar">✕</button>
+      </div>
+      <form id="login-form" class="checkout-form">
+        <label>Email<input name="loginEmail" type="email" required></label>
+        <label>Senha<input name="loginPassword" type="password" required></label>
+        <!-- fields only for account creation -->
+        <div class="register-only" aria-hidden="true" style="display:none">
+          <label>Nome completo<input name="fullName"></label>
+          <label>Telefone<input name="loginPhone"></label>
+          <label>Endereço<input name="loginAddress"></label>
+          <label>Cidade<input name="loginCity"></label>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px">
+          <input type="checkbox" id="stay-logged" name="stayLogged" checked>
+          Manter conectado
+        </label>
+        <div class="form-actions">
+          <button type="button" id="login-cancel" class="btn">Cancelar</button>
+          <button type="submit" class="btn primary" id="login-submit">Salvar e entrar</button>
+        </div>
+        <div style="text-align:center;margin-top:8px">
+          <button type="button" id="create-account-btn" class="btn" style="background:transparent;border:0;color:var(--accent);text-decoration:underline">Criar nova conta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin modal: lista de usuários (apenas para admin) -->
+  <div id="admin-modal" class="modal" aria-hidden="true">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3>Painel Admin — Usuários cadastrados</h3>
+        <button id="admin-close" aria-label="Fechar">✕</button>
+      </div>
+      <div id="admin-content" style="max-height:60vh;overflow:auto;font-size:14px;">
+        <!-- conteúdo populado por JS -->
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <section id="home" class="section hero">
+      <div class="container">
+        <h2>Bem-vindo à nossa coleção de camisas</h2>
+        <p>Modelos confortáveis e design moderno — escolha a sua.</p>
+        <a class="cta" href="#products">Ver produtos</a>
+      </div>
+    </section>
+
+    <section id="products" class="section products">
+      <div class="container">
+        <h2>Produtos</h2>
+        <div class="product-grid" id="product-grid">
+          <!-- produtos gerados via JS -->
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="section about">
+      <div class="container">
+        <h2>Sobre nós</h2>
+        <p>Somos a Geração Escolhida, o grupo jovem da Paróquia Nossa Senhora da Conceição de Ramos. Carregamos no coração a alegria de ser Igreja viva, levando a mensagem de Cristo para além das paredes do templo. Por meio de encontros, ações solidárias, louvor e momentos de partilha, construímos uma comunidade unida, cheia de fé e entusiasmo.
+Nossas camisas expressam essa identidade: cada estampa é um convite para viver a fé com orgulho, mostrar ao mundo que somos jovens de Maria e que acreditamos em um futuro transformado pelo amor de Deus.</p>
+      </div>
+    </section>
+
+    <section id="contact" class="section contact">
+      <div class="container">
+        <h2>Contatos</h2>
+        <p>Email: contato@geraçaoescolhida.index</p>
+        <p>Telefone: (21) 99999-9999</p>
+        <div class="contact-grid">
+          <div class="contact-info">
+            <h3>Localização</h3>
+            <p>Rua Carvalho Mountinho, 220 — Rio de Janeiro, RJ — Brasil</p>
+            <p><a href="https://www.google.com/maps/search/?api=1&query=Rua+Carvalho+Mountinho,+220+Rio+de+Janeiro" target="_blank" rel="noopener">Abrir no Google Maps</a></p>
+          </div>
+          <div class="map">
+            <iframe src="https://www.google.com/maps?q=Rua+Carvalho+Mountinho,+220,+Rio+de+Janeiro&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <small>© <span id="year"></span> Loja Geração Escolhida</small>
+    </div>
+  </footer>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
